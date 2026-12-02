@@ -28,3 +28,4 @@
 - Convert launch files to ROS 2 XML launch files, and config files to ROS 2 parameter files
 - Add parameter `common.reliable_qos`
 - Add parameters `publish.odom_frame`, `publish.body_frame` and `publish.cloud_body_frame`
+- Fill in the velocity (`twist`) of the odometry message

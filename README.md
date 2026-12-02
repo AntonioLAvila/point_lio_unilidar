@@ -146,6 +146,7 @@ ros2 bag play XXXXXX_ros2
 
 - Launch files are ROS 2 XML launch files (`launch/*.launch.xml`), and the config files use the ROS 2 parameter file layout. Parameter names use `.` instead of `/`, e.g. `mapping.extrinsic_T`.
 - New parameter `common.reliable_qos` (default `true`): QoS reliability of the lidar and IMU subscriptions.
+- `/pointlio/odom` also carries the velocity of the body frame (`twist`, in the body frame), from the state of the filter. Upstream leaves it empty.
 - New parameters `publish.odom_frame` (default `camera_init`), `publish.body_frame` (default `aft_mapped`) and `publish.cloud_body_frame` (default `body`): the frame names of the published odometry, TF transform and point clouds. The defaults are the names upstream hard-codes.
 - `odometry.publish_odometry_without_downsample` was set to `enable` in the L1 and L2 configs, which ROS 1 silently read as `false`. It is now written as `false`, so the behavior is the same as upstream.
 - Only the Unitree L1 (`mapping_unilidar_l1`) and L2 (`mapping_unilidar_l2`) setups were tested on ROS 2. The launch and config files for other lidars were converted the same way but not run. As in upstream, Livox custom messages (`lidar_type: 1`) are not supported.

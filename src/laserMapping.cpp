@@ -770,6 +770,30 @@ void set_posestamp(T &out)
     }
 }
 
+// Velocity of the body frame, expressed in the body frame as nav_msgs/Odometry wants it.
+void set_twist(geometry_msgs::msg::Twist &out)
+{
+    V3D vel_body, omg_body;
+    if (!use_imu_as_input)
+    {
+        // the output model has the angular velocity in its state
+        vel_body = kf_output.x_.rot.normalized().conjugate() * kf_output.x_.vel;
+        omg_body = kf_output.x_.omg;
+    }
+    else
+    {
+        // the input model takes it from the gyroscope, less the estimated bias
+        vel_body = kf_input.x_.rot.normalized().conjugate() * kf_input.x_.vel;
+        omg_body = input_in.gyro - kf_input.x_.bg;
+    }
+    out.linear.x = vel_body(0);
+    out.linear.y = vel_body(1);
+    out.linear.z = vel_body(2);
+    out.angular.x = omg_body(0);
+    out.angular.y = omg_body(1);
+    out.angular.z = omg_body(2);
+}
+
 void publish_odometry(const OdomPublisher &pubOdomAftMapped)
 {
     odomAftMapped.header.frame_id = odom_frame;
@@ -783,6 +807,7 @@ void publish_odometry(const OdomPublisher &pubOdomAftMapped)
         odomAftMapped.header.stamp = sec_to_stamp(lidar_end_time);
     }
     set_posestamp(odomAftMapped.pose.pose);
+    set_twist(odomAftMapped.twist.twist);
 
     pubOdomAftMapped->publish(odomAftMapped);
 
