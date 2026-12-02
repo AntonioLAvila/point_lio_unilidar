@@ -79,6 +79,10 @@ bool extrinsic_est_en = true;
 bool scan_pub_en;
 bool scan_body_pub_en;
 
+std::string odom_frame;
+std::string body_frame;
+std::string cloud_body_frame;
+
 shared_ptr<Preprocess> p_pre;
 double time_lag_imu_to_lidar = 0.0;
 
@@ -238,6 +242,9 @@ void readParameters(const rclcpp::Node::SharedPtr &nh)
   get_param(nh, "publish.path_en", path_en, true);
   get_param(nh, "publish.scan_publish_en", scan_pub_en, true);
   get_param(nh, "publish.scan_bodyframe_pub_en", scan_body_pub_en, true);
+  get_param(nh, "publish.odom_frame", odom_frame, "camera_init");
+  get_param(nh, "publish.body_frame", body_frame, "aft_mapped");
+  get_param(nh, "publish.cloud_body_frame", cloud_body_frame, "body");
   get_param(nh, "runtime_pos_log_enable", runtime_pos_log, false);
   get_param(nh, "pcd_save.pcd_save_en", pcd_save_en, false);
   get_param(nh, "pcd_save.interval", pcd_save_interval, -1);

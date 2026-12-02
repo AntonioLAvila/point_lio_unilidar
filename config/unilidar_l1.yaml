@@ -55,6 +55,9 @@
             path_en: true                 # false: close the path output
             scan_publish_en: true         # false: close all the point cloud output
             scan_bodyframe_pub_en: false  # true: output the point cloud scans in IMU-body-frame
+            odom_frame: "camera_init"       # fixed frame of the odometry, path and registered point clouds
+            body_frame: "aft_mapped"        # IMU-body frame: child frame of the odometry and of the TF transform
+            cloud_body_frame: "body"        # frame_id of the body-frame point cloud (the same physical frame as body_frame)
 
         pcd_save:
             pcd_save_en: true       # save map to pcd file

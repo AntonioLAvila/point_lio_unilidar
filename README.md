@@ -111,7 +111,7 @@ Add `rviz:=false` to run without RViz.
 
 Point-LIO subscribes to `/unilidar/cloud` and `/unilidar/imu`. If your driver uses other topic names, change `common.lid_topic` and `common.imu_topic` in `config/unilidar_l1.yaml` or `config/unilidar_l2.yaml`. If it publishes with best-effort QoS, also set `common.reliable_qos: false` there.
 
-The outputs are published on `/pointlio/odom`, `/pointlio/path`, `/pointlio/cloud_registered` and `/pointlio/laser_map`, and as the TF transform `camera_init` -> `aft_mapped`.
+The outputs are published on `/pointlio/odom`, `/pointlio/path`, `/pointlio/cloud_registered` and `/pointlio/laser_map`, and as the TF transform `camera_init` -> `aft_mapped`. The frame names can be changed with the `publish.odom_frame` and `publish.body_frame` parameters.
 
 When you stop the node with `Ctrl-C`, all cached pointcloud map will be saved to the `PCD` directory of this package in your workspace's `src` directory:
 ```
@@ -146,6 +146,7 @@ ros2 bag play XXXXXX_ros2
 
 - Launch files are ROS 2 XML launch files (`launch/*.launch.xml`), and the config files use the ROS 2 parameter file layout. Parameter names use `.` instead of `/`, e.g. `mapping.extrinsic_T`.
 - New parameter `common.reliable_qos` (default `true`): QoS reliability of the lidar and IMU subscriptions.
+- New parameters `publish.odom_frame` (default `camera_init`), `publish.body_frame` (default `aft_mapped`) and `publish.cloud_body_frame` (default `body`): the frame names of the published odometry, TF transform and point clouds. The defaults are the names upstream hard-codes.
 - `odometry.publish_odometry_without_downsample` was set to `enable` in the L1 and L2 configs, which ROS 1 silently read as `false`. It is now written as `false`, so the behavior is the same as upstream.
 - Only the Unitree L1 (`mapping_unilidar_l1`) and L2 (`mapping_unilidar_l2`) setups were tested on ROS 2. The launch and config files for other lidars were converted the same way but not run. As in upstream, Livox custom messages (`lidar_type: 1`) are not supported.
 - `Log/` and `PCD/` are still written inside the source directory of this package, so build it from source in a workspace.

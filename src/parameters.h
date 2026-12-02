@@ -35,6 +35,7 @@ extern std::vector<double> extrinT;
 extern std::vector<double> extrinR;
 extern bool   runtime_pos_log, pcd_save_en, path_en;
 extern bool   scan_pub_en, scan_body_pub_en;
+extern std::string odom_frame, body_frame, cloud_body_frame;
 extern shared_ptr<Preprocess> p_pre;
 extern double time_lag_imu_to_lidar;
 

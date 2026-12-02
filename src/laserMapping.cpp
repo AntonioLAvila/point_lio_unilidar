@@ -659,7 +659,7 @@ void publish_init_kdtree(const CloudPublisher &pubLaserCloudFullRes)
     pcl::toROSMsg(*laserCloudInit, laserCloudmsg);
 
     laserCloudmsg.header.stamp = sec_to_stamp(lidar_end_time);
-    laserCloudmsg.header.frame_id = "camera_init";
+    laserCloudmsg.header.frame_id = odom_frame;
     pubLaserCloudFullRes->publish(laserCloudmsg);
 }
 
@@ -687,7 +687,7 @@ void publish_frame_world(const CloudPublisher &pubLaserCloudFullRes)
         pcl::toROSMsg(*laserCloudWorld, laserCloudmsg);
 
         laserCloudmsg.header.stamp = sec_to_stamp(lidar_end_time);
-        laserCloudmsg.header.frame_id = "camera_init";
+        laserCloudmsg.header.frame_id = odom_frame;
         pubLaserCloudFullRes->publish(laserCloudmsg);
         publish_count -= PUBFRAME_PERIOD;
     }
@@ -740,7 +740,7 @@ void publish_frame_body(const CloudPublisher &pubLaserCloudFull_body)
     sensor_msgs::msg::PointCloud2 laserCloudmsg;
     pcl::toROSMsg(*laserCloudIMUBody, laserCloudmsg);
     laserCloudmsg.header.stamp = sec_to_stamp(lidar_end_time);
-    laserCloudmsg.header.frame_id = "body";
+    laserCloudmsg.header.frame_id = cloud_body_frame;
     pubLaserCloudFull_body->publish(laserCloudmsg);
     publish_count -= PUBFRAME_PERIOD;
 }
@@ -772,8 +772,8 @@ void set_posestamp(T &out)
 
 void publish_odometry(const OdomPublisher &pubOdomAftMapped)
 {
-    odomAftMapped.header.frame_id = "camera_init";
-    odomAftMapped.child_frame_id = "aft_mapped";
+    odomAftMapped.header.frame_id = odom_frame;
+    odomAftMapped.child_frame_id = body_frame;
     if (publish_odometry_without_downsample)
     {
         odomAftMapped.header.stamp = sec_to_stamp(time_current);
@@ -788,8 +788,8 @@ void publish_odometry(const OdomPublisher &pubOdomAftMapped)
 
     geometry_msgs::msg::TransformStamped transform;
     transform.header.stamp = odomAftMapped.header.stamp;
-    transform.header.frame_id = "camera_init";
-    transform.child_frame_id = "aft_mapped";
+    transform.header.frame_id = odom_frame;
+    transform.child_frame_id = body_frame;
     transform.transform.translation.x = odomAftMapped.pose.pose.position.x;
     transform.transform.translation.y = odomAftMapped.pose.pose.position.y;
     transform.transform.translation.z = odomAftMapped.pose.pose.position.z;
@@ -802,7 +802,7 @@ void publish_path(const PathPublisher &pubPath)
     set_posestamp(msg_body_pose.pose);
 
     msg_body_pose.header.stamp = sec_to_stamp(lidar_end_time);
-    msg_body_pose.header.frame_id = "camera_init";
+    msg_body_pose.header.frame_id = odom_frame;
     static int jjj = 0;
     jjj++;
 
@@ -839,7 +839,7 @@ int main(int argc, char **argv)
     cout << "lidar_type: " << lidar_type << endl;
 
     path.header.stamp = sec_to_stamp(lidar_end_time);
-    path.header.frame_id = "camera_init";
+    path.header.frame_id = odom_frame;
 
     int frame_num = 0;
     double aver_time_consu = 0,
