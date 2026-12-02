@@ -1,7 +1,7 @@
 // #ifndef PARAM_H
 // #define PARAM_H
 #pragma once
-#include <ros/ros.h>
+#include <rclcpp/rclcpp.hpp>
 #include <Eigen/Eigen>
 #include <Eigen/Core>
 #include <cstring>
@@ -13,6 +13,7 @@ extern double last_timestamp_lidar, last_timestamp_imu;
 extern int pcd_index;
 
 extern std::string lid_topic, imu_topic;
+extern bool reliable_qos;
 extern bool prop_at_freq_of_imu, check_satu, con_frame, cut_frame;
 extern bool use_imu_as_input, space_down_sample;
 extern bool extrinsic_est_en, publish_odometry_without_downsample;
@@ -37,4 +38,4 @@ extern bool   scan_pub_en, scan_body_pub_en;
 extern shared_ptr<Preprocess> p_pre;
 extern double time_lag_imu_to_lidar;
 
-void readParameters(ros::NodeHandle &n);
+void readParameters(const rclcpp::Node::SharedPtr &node);

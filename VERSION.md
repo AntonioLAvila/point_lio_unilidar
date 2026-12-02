@@ -22,3 +22,8 @@
 ### v2.0.2 (2025.07.04)
 - Increase downsample size for L2 from 0.1m to 0.4m
 - Modify IMU period from 0.005s to 0.004s
+
+## ROS 2 port of v2.0.2 (2026.12.01)
+- Port from ROS 1 (catkin, roscpp) to ROS 2 (ament_cmake, rclcpp), tested on Jazzy
+- Convert launch files to ROS 2 XML launch files, and config files to ROS 2 parameter files
+- Add parameter `common.reliable_qos`

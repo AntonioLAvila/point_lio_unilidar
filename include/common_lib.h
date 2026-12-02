@@ -5,12 +5,38 @@
 #include <Eigen/Eigen>
 #include <pcl/point_types.h>
 #include <pcl/point_cloud.h>
-#include <sensor_msgs/Imu.h>
-#include <nav_msgs/Odometry.h>
-#include <tf/transform_broadcaster.h>
-#include <eigen_conversions/eigen_msg.h>
+#include <cmath>
+#include <deque>
+#include <string>
+#include <vector>
+#include <builtin_interfaces/msg/time.hpp>
+#include <sensor_msgs/msg/imu.hpp>
+#include <nav_msgs/msg/odometry.hpp>
 using namespace std;
 using namespace Eigen;
+
+// ROS 2 replacements for ros::Time::toSec() / ros::Time().fromSec(). They work on the
+// message type directly because rclcpp::Time throws on negative times, which a sensor
+// clock that starts near zero can produce once time_lag_imu_to_lidar is subtracted.
+inline double stamp_to_sec(const builtin_interfaces::msg::Time &stamp)
+{
+    return static_cast<double>(stamp.sec) + static_cast<double>(stamp.nanosec) * 1e-9;
+}
+
+inline builtin_interfaces::msg::Time sec_to_stamp(double t)
+{
+    builtin_interfaces::msg::Time stamp;
+    double sec = std::floor(t);
+    double nanosec = std::round((t - sec) * 1e9);
+    if (nanosec >= 1e9)
+    {
+        sec += 1.0;
+        nanosec -= 1e9;
+    }
+    stamp.sec = static_cast<int32_t>(sec);
+    stamp.nanosec = static_cast<uint32_t>(nanosec);
+    return stamp;
+}
 
 #define PI_M (3.14159265358)
 #define G_m_s2 (9.81)         // Gravaty const in GuangDong/China
@@ -65,7 +91,7 @@ struct MeasureGroup     // Lidar data and imu dates for the curent process
     double lidar_beg_time;      // 点云起始时间戳
     double lidar_last_time;     // 点云结束时间戳，即最后一个点的时间戳
     PointCloudXYZI::Ptr lidar;  // 当前帧点云
-    deque<sensor_msgs::Imu::ConstPtr> imu;  // IMU队列
+    deque<sensor_msgs::msg::Imu::ConstSharedPtr> imu;  // IMU队列
 };
 
 template <typename T>
